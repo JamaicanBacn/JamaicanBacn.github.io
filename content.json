@@ -1,0 +1,983 @@
+{
+  "homepage": {
+    "education": "Simon Fraser University · Engineering Science",
+    "firstName": "Maximus",
+    "lastName": "Darby",
+    "specialization": "FPGA design · RTL verification · Embedded systems",
+    "availability": "Available year-round for internships",
+    "exploreButton": "Explore in 3D ↓",
+    "overviewButton": "Project results & PDFs ↗"
+  },
+  "projects": {
+    "md32": {
+      "name": "MD32 RISC-V",
+      "summary": "I built a five-stage RV32IM core in Verilog. Across 100 random seeds, 1,130,873 retired instructions matched Spike.",
+      "chapters": {
+        "01_from_verilog_to_md32": {
+          "title": "From Verilog to MD32",
+          "description": "I built a 32-bit RISC-V processor in Verilog. Follow it from RTL to FPGA and inspect the evidence behind each design decision."
+        },
+        "02_under_the_lid": {
+          "title": "Under the lid",
+          "description": "MD32 targets the Tang Nano 20K FPGA. Its RV32IM core combines 32 integer registers, an ALU and multiply/divide units. This die illustrates routing."
+        },
+        "03_five_stages": {
+          "title": "Five stages",
+          "description": "Fetch overlaps older instructions. Decode reads operands, EX computes, MEM selects byte lanes and WB retires results in order. Step the illustrative timing model."
+        },
+        "04_the_missing_operand": {
+          "title": "The missing operand",
+          "description": "SUB needs x3 from ADD. Follow the cyan bypass to EX or disable forwarding to see the wait. Loads still need time to return data."
+        },
+        "05_precise_traps": {
+          "title": "Precise traps",
+          "description": "An illegal encoding drains older instructions before the trap. Inspect the machine state and MRET path. Exception recovery and ECC are distinct. ECC is unverified."
+        },
+        "06_across_the_bus": {
+          "title": "Across the bus",
+          "description": "Instruction and data ports share the bus to 8 MiB SDRAM and memory-mapped UART. A separate sequencer checked SDRAM at 27 MHz."
+        },
+        "07_my_reference_emulator": {
+          "title": "My reference emulator",
+          "description": "I built a software model to check FPGA behavior. I used virtual memory, caching, forwarding and hazard detection in that model. These features are author-reported. The public Logisim project is separate."
+        },
+        "08_hardware_against_software": {
+          "title": "Hardware against software",
+          "description": "Compare committed state, independent of clock count. Inject a discrepancy to see where the example diverges. These are illustrative traces."
+        },
+        "09_virtual_memory_cache": {
+          "title": "Virtual memory & cache",
+          "description": "Explore a teaching model of translation and a four-line cache. Revisit an address for a hit. Emulator internals and FPGA cache integration are unverified."
+        },
+        "10_forwarding_in_context": {
+          "title": "Forwarding in context",
+          "description": "Compare execution timing and architectural results. A forwarded value changes when a consumer runs. It must preserve the result."
+        },
+        "11_independent_checks": {
+          "title": "Independent checks",
+          "description": "Verilator runs the RTL. RVFI exposes retirement records. Spike supplies the independent ISA result. The custom emulator is a separate development aid."
+        },
+        "12_differential_testing": {
+          "title": "Differential testing",
+          "description": "Advance one retirement at a time. The first mismatch stops this illustrative comparison. The saved stress run matched 1,130,873 records over 100 seeds."
+        },
+        "13_inside_rvfi": {
+          "title": "Inside RVFI",
+          "description": "Inspect example RVFI signals at each clock. Only valid records enter the comparison. Order advances with retirement."
+        },
+        "14_27_suites_passed": {
+          "title": "27 suites passed",
+          "description": "The local Verilator regression ran 880,670 checks with zero failures. Inspect each suite below. Checks and instruction comparisons are reported separately."
+        },
+        "15_cpu_ci": {
+          "title": "CPU CI",
+          "description": "A push or pull request starts three independent jobs. Replay a job failure to see which later steps are skipped. The workflow verifies and archives results."
+        },
+        "16_md32_results": {
+          "title": "MD32 / Results",
+          "description": "RV32IM, an overlapping in-order pipeline and an external memory system. Explore the RTL, hardware test and independent verification evidence."
+        }
+      }
+    },
+    "sdram": {
+      "name": "SDRAM Controller",
+      "summary": "I adapted nand2mario’s SDRAM controller and tested 8 MiB at 27 MHz on a Tang Nano 20K. All 25,165,824 read comparisons passed.",
+      "chapters": {
+        "01_two_sides_of_memory": {
+          "title": "Two sides of memory",
+          "description": "Built specifically for the Tang Nano 20K. The exploded diagram separates my FPGA logic from the in-package 8 MiB SDRAM. Follow a 32-bit word across the bus."
+        },
+        "02_under_the_controller_lid": {
+          "title": "Under the controller lid",
+          "description": "Select a region on the conceptual die. The sequencer schedules commands while the refresh counter reserves time to restore charge."
+        },
+        "03_before_the_first_word": {
+          "title": "Before the first word",
+          "description": "At 27 MHz the chip waits 5,400 clocks. The playback compresses that wait, then steps through precharge, two refreshes and mode programming."
+        },
+        "04_reading_the_bus": {
+          "title": "Reading the bus",
+          "description": "Read the three active-low command pins together. ACT opens a row. The next clock selects its column. CL2 puts the data two clocks after READ."
+        },
+        "05_four_banks_one_bus": {
+          "title": "Four banks, one bus",
+          "description": "Each bank holds 2,048 rows of 256 words. A word line connects charged capacitors to bit lines. Sense amplifiers restore the row and supply the selected column."
+        },
+        "06_follow_a_word": {
+          "title": "Follow a word",
+          "description": "Choose a byte address or edit the bank, row and column. Write a word, then read it back. Violet opens the row. Blue picks the column. White marks the intersection."
+        },
+        "07_restoring_charge": {
+          "title": "Restoring charge",
+          "description": "A pending refresh takes priority in IDLE after the current access. The memory chooses its own row. Gold sweeps illustrate the internal process at a slower rate."
+        },
+        "08_twelve_clean_sweeps": {
+          "title": "Twelve clean sweeps",
+          "description": "The MD32 board test replaced the CPU with a hardware sequencer at 27 MHz. It wrote and checked every word in twelve patterns. The standalone controller is a separate revision."
+        }
+      }
+    },
+    "gasMonitor": {
+      "name": "ESP32 Gas Monitor",
+      "summary": "I connected two gas sensors to an ESP32 and sent readings over ESP-NOW to a dashboard hub. A servo controls the valve.",
+      "chapters": {
+        "01_replaceable_modules": {
+          "title": "Replaceable modules",
+          "description": "A square enclosure holds two protruding sensors. This illustration uses the MQ-4 and MQ-6 pair described for the prototype. Lift a cartridge to inspect it."
+        },
+        "02_two_sensing_channels": {
+          "title": "Two sensing channels",
+          "description": "Firmware names these inputs MQ-2 and MQ-5. The demo uses raw ADC values. Smoke rejection and carbon dioxide compensation remain unverified."
+        },
+        "03_across_the_network": {
+          "title": "Across the network",
+          "description": "Telemetry travels over ESP-NOW to a hub. A dashboard bridge carries data into the bench monitor. Follow the animated transmission."
+        },
+        "04_local_bench_monitor": {
+          "title": "Local bench monitor",
+          "description": "Tap the laptop screen to select a load, release simulated gas or clear the source. Inspect brings the local bench monitor closer."
+        },
+        "05_choose_an_actuator": {
+          "title": "Choose an actuator",
+          "description": "Switch the remote ESP32 between three simulated loads. The firmware controls a valve. Motor and fan responses are illustrative."
+        },
+        "06_test_a_shutdown": {
+          "title": "Test a shutdown",
+          "description": "Select a load, then introduce gas. Acknowledge the latched alarm, clear the source and reset after five seconds. All readings and devices are simulated."
+        }
+      }
+    },
+    "laserGallery": {
+      "name": "Laser Gallery",
+      "summary": "I integrated infrared detection and illuminated feedback into Nichloas Medland’s physical models for this two-player arcade game.",
+      "chapters": {
+        "01_six_receivers_five_in_sight": {
+          "title": "Six receivers. Five in sight.",
+          "description": "Nichloas Medland created the physical models. I integrated the electronics that detect infrared signals and light the rings. The sixth receiver sits inside the sarcophagus."
+        },
+        "02_select_a_mode": {
+          "title": "Select a mode",
+          "description": "The touchscreen drives the game server. Try a single target or concurrent targets in this reconstructed interface. Mode names are illustrative."
+        },
+        "03_inside_the_target": {
+          "title": "Inside the target",
+          "description": "The receiver identifies the player. Blue and green mark player one. Yellow and white mark player two. Blue is idle."
+        },
+        "04_usb_feedback": {
+          "title": "USB feedback",
+          "description": "Game state → LED manager → USB → Arduino Uno → NeoPixels. The LED driver scales each colour to a maximum of 64 (hex 40). Preview the seven-byte command and simulated reply."
+        },
+        "05_six_independent_targets": {
+          "title": "Six independent targets",
+          "description": "ActivateTarget starts a detached worker. target_lock protects state, PointMutex guards scoring and led_lock serializes LED access. WaitForTarget can still wait for completion."
+        },
+        "06_inside_the_controller": {
+          "title": "Inside the controller",
+          "description": "A 9 V battery in the grip powers the Nano. Press Trigger to trace the switch input to the infrared LED, then compare the wiring with the bench photo."
+        },
+        "07_who_fired": {
+          "title": "Who fired?",
+          "description": "The Nano emits a distinct infrared burst sequence. Compare the programmed durations in microseconds and the decoded player IDs."
+        },
+        "08_open_the_tomb": {
+          "title": "Open the tomb",
+          "description": "Nichloas Medland’s sarcophagus conceals my sixth receiver. Open the door to reveal its white feedback ring. The servo layout is illustrative."
+        },
+        "09_alsa_playback": {
+          "title": "ALSA playback",
+          "description": "Game events queue WAV samples. The mixer writes 44.1 kHz mono PCM to ALSA (Advanced Linux Sound Architecture). The left and right meters demonstrate browser stereo panning."
+        },
+        "10_one_engine_four_themes": {
+          "title": "One engine, four themes",
+          "description": "Each TargetEntity holds HitSound and ActivateSound pointers. Remap the browser samples to hear the same game events with a different sound design."
+        },
+        "11_play_the_gallery": {
+          "title": "Play the gallery",
+          "description": "Choose a player and tap red targets. The centre opens the coffin. Enable telemetry to follow workers, USB and sound events. This is a browser adaptation."
+        },
+        "12_power_distribution": {
+          "title": "Power distribution",
+          "description": "Using the project figures, 5 V × 2.6 A gives a 13 W upper estimate. The highlighted routes illustrate distribution to the ring assemblies. Individual branch currents were not measured here."
+        },
+        "13_the_real_installation": {
+          "title": "The real installation",
+          "description": "Nichloas Medland created the physical models. I handled the electronics. Compare this reconstruction with our installation and watch both players in action."
+        }
+      }
+    },
+    "waveformGenerator": {
+      "name": "Waveform Generator",
+      "summary": "Shape a signal and inspect the result on a virtual instrument. This interactive study uses simulated waveforms.",
+      "chapters": {
+        "01_signal_generator": {
+          "title": "Signal generator",
+          "description": "Explore synthetic signals on a virtual oscilloscope. The linked repository was empty at review time."
+        },
+        "02_oscilloscope": {
+          "title": "Oscilloscope",
+          "description": "Select a shape and adjust frequency and amplitude. The display spans one simulated second."
+        },
+        "03_into_the_trace": {
+          "title": "Into the trace",
+          "description": "Successive phase offsets extend the waveform into depth. Frequency controls the spacing of peaks."
+        },
+        "04_signal_landscape": {
+          "title": "Signal landscape",
+          "description": "Look across the moving signal. Compare the smooth sine, abrupt square and linear triangle."
+        }
+      }
+    }
+  },
+  "finalChip": {
+    "region_1": {
+      "chipTop": "MAXIMUS",
+      "chipBottom": "DARBY",
+      "heading": "Maximus Darby",
+      "description": "I’m Maximus Darby, a Engineering Science student working across digital logic, embedded software and physical hardware."
+    },
+    "region_2": {
+      "chipTop": "SFU",
+      "chipBottom": "EDUCATION",
+      "heading": "Simon Fraser University",
+      "description": "I study Engineering Science in Burnaby, British Columbia. I use FPGA and embedded projects to test ideas in hardware."
+    },
+    "region_3": {
+      "chipTop": "MD32",
+      "chipBottom": "RISC-V",
+      "heading": "Architecture",
+      "description": "Follow an instruction through the five stages of MD32, from fetch to retirement. Inspect forwarding, hazards and traps."
+    },
+    "region_4": {
+      "chipTop": "FPGA",
+      "chipBottom": "RTL",
+      "heading": "Digital design",
+      "description": "I sequenced row activation, column commands and refresh for the Tang Nano 20K. Explore the controller beside its memory."
+    },
+    "region_5": {
+      "chipTop": "MCU",
+      "chipBottom": "I/O",
+      "heading": "Embedded systems",
+      "description": "From infrared input to NeoPixel feedback, the team’s gallery connects Linux software to electronics and moving targets."
+    },
+    "region_6": {
+      "chipTop": "VERIFY",
+      "chipBottom": "RVFI  /  CI",
+      "heading": "Software & verification",
+      "description": "I use Verilator, Spike and RVFI to compare architectural results. Explore the processor’s test evidence and CI workflow."
+    },
+    "region_7": {
+      "chipTop": "LAB",
+      "chipBottom": "WORK",
+      "heading": "Connected devices",
+      "description": "I built a networked sensor prototype that connects replaceable gas modules to a dashboard and remote control nodes."
+    },
+    "region_8": {
+      "chipTop": "RÉSUMÉ",
+      "chipBottom": "CAREER PROFILE",
+      "heading": "Résumé",
+      "description": "FPGA & chip design or embedded systems & hardware validation. Select the region to view or download either résumé."
+    },
+    "scene_1": {
+      "label": "01 / Portrait",
+      "heading": "A silicon portrait.",
+      "description": "Eight regions trace my work in computer engineering. Scroll to reveal each one or select a finished region."
+    },
+    "scene_2": {
+      "label": "08 / Inspection",
+      "heading": "One circuit.",
+      "description": "Select a completed region to revisit its project or profile. The floorplan is a portrait of my engineering work."
+    },
+    "scene_3": {
+      "label": "09 / Assembly",
+      "heading": "Bare die.",
+      "description": "The eight regions share a single die. Scroll to see how the substrate and metal lid fit together."
+    },
+    "scene_4": {
+      "label": "10 / Assembly",
+      "heading": "From die to device.",
+      "description": "Flip-chip bumps connect the silicon to copper routing. Underfill supports the joints. A thermal interface couples the die to the lid."
+    },
+    "scene_5": {
+      "label": "11 / Signature",
+      "heading": "Maximus Darby",
+      "description": "Engineering Science · Simon Fraser University. Drag to rotate my conceptual processor."
+    }
+  },
+  "resumes": {
+    "interface": {
+      "engineering_profile": "Engineering profile",
+      "maximus_darby": "Maximus Darby",
+      "engineering_science_honours_student_at_s": "Engineering Science (Honours) student at Simon Fraser University",
+      "available_year_round_for_engineering_int": "Available year-round for engineering internships.",
+      "both_resumes": "← Both résumés",
+      "switch_resume": "Switch résumé",
+      "fit_page": "Fit page",
+      "fit_width": "Fit width",
+      "new_tab": "New tab ↗",
+      "download_pdf": "Download PDF ↓",
+      "maximus_darby_2": "Maximus Darby / ",
+      "opening_resume": "Opening résumé…",
+      "use_new_tab_to_open_the_original_pdf_or_": "Use New tab to open the original PDF or Download PDF to save it.",
+      "exit_fullscreen": "Exit fullscreen",
+      "view": "View résumé ↗",
+      "download": "Download PDF ↓"
+    },
+    "fpga": {
+      "category": "Digital hardware",
+      "title": "FPGA & Chip Design",
+      "skills": "RTL design · Architecture · Verification",
+      "description": "I built a five-stage RISC-V processor and tested its RTL with Verilator and Spike. My FPGA work also covers SDRAM timing and hardware validation."
+    },
+    "embedded": {
+      "category": "Embedded electronics",
+      "title": "Embedded Systems & Hardware Validation",
+      "skills": "Firmware · Electronics · Integration",
+      "description": "I integrated infrared receivers and LED feedback into a two-player arcade game. My projects use C, C++, embedded Linux, Arduino and ESP32."
+    }
+  },
+  "overview": {
+    "pageTitle": "Maximus Darby | Project results & résumés",
+    "backLink": "← Interactive portfolio",
+    "email": "med13@sfu.ca",
+    "github": "GitHub",
+    "name": "Maximus Darby",
+    "specialization": "FPGA design · RTL verification · Embedded systems",
+    "education": "Engineering Science (Honours) at Simon Fraser University",
+    "availability": "Available year-round for internships",
+    "fpgaPDF": "FPGA & RTL résumé · PDF",
+    "embeddedPDF": "Embedded résumé · PDF",
+    "md32Title": "MD32 RISC-V core",
+    "md32Summary": "I designed a five-stage RV32IM core in Verilog with forwarding and hazard detection. My C++ tests ran 880,670 checks in Verilator. In a separate run, 1,130,873 retired instructions matched Spike across 100 random seeds.",
+    "md32Link": "RTL and verification ↗",
+    "sdramTitle": "SDRAM on FPGA",
+    "sdramSummary": "I adapted nand2mario’s design for 32-bit transfers and byte masking. A hardware sequencer tested all 8 MiB at 27 MHz on a Tang Nano 20K. UART logs recorded zero errors in 25,165,824 comparisons across 12 passes.",
+    "sdramLink": "Board test and UART logs ↗",
+    "galleryTitle": "Laser Gallery",
+    "gallerySummary": "I programmed the infrared controllers and integrated six receivers, RGB rings and a servo. A BeagleY-AI controls target lighting through an Arduino Uno using my seven-byte USB protocol.",
+    "galleryCredit": "Nichloas Medland built the physical models.",
+    "galleryLink": "Project code ↗",
+    "gasTitle": "ESP32 gas monitor",
+    "gasSummary": "I sampled two analog gas sensors and sent readings to a hub over ESP-NOW. The dashboard displays readings and device status. A servo operates the valve in response to an alarm.",
+    "gasLink": "Project source ↗",
+    "waveformTitle": "Waveform generator",
+    "waveformSummary": "Explore the signal generator design and its project files.",
+    "waveformLink": "Design files ↗"
+  },
+  "gallery": {
+    "credits": "Physical models by Nichloas Medland   ·   Electronics by Maxim",
+    "videos": {
+      "clip_0": {
+        "title": "Front view • concealed target",
+        "description": "The centre door opens between the two standing figures. Look for the white ring inside.",
+        "markers": {
+          "0s": "Overview",
+          "18s": "Before the reveal",
+          "25s": "Door reveal",
+          "40s": "Jar response"
+        }
+      },
+      "clip_1": {
+        "title": "Earlier hardware test",
+        "description": "A bare backdrop makes the changes in the illuminated rings easy to follow.",
+        "markers": {
+          "0s": "Target test",
+          "10s": "Wide view"
+        }
+      },
+      "clip_2": {
+        "title": "Two players • full round",
+        "description": "Both players face the same installation. Follow the change in their aim as the targets switch.",
+        "markers": {
+          "0s": "Opening",
+          "19s": "Two controllers",
+          "44s": "Final exchanges"
+        }
+      },
+      "clip_3": {
+        "title": "Two players • side view",
+        "description": "The side angle shows the distance from the controllers to the infrared receivers.",
+        "markers": {
+          "0s": "Approach",
+          "15s": "Playing position",
+          "34s": "Side view"
+        }
+      }
+    },
+    "photos": {
+      "PCEC2349": {
+        "category": "Installation",
+        "title": "Daylight overview"
+      },
+      "STXX7718": {
+        "category": "Installation",
+        "title": "Five exposed targets"
+      },
+      "QZZR0310": {
+        "category": "Installation",
+        "title": "Completed cabinet"
+      },
+      "TRCT0337": {
+        "category": "Installation",
+        "title": "Touchscreen and playing surface"
+      },
+      "XBOZ6313": {
+        "category": "Installation",
+        "title": "Front elevation"
+      },
+      "RTPL5339": {
+        "category": "Installation",
+        "title": "Cabinet depth"
+      },
+      "TLBS6402": {
+        "category": "Models",
+        "title": "Chest receiver and jar targets"
+      },
+      "XSMM7890": {
+        "category": "Gameplay",
+        "title": "Both players aiming at the gallery"
+      },
+      "WPVY5544": {
+        "category": "Sarcophagus",
+        "title": "White ring inside the open chamber"
+      },
+      "ILQT5887": {
+        "category": "Models",
+        "title": "Ring illumination in low light"
+      },
+      "MYOQ0623": {
+        "category": "Models",
+        "title": "Light spill on the wrapping"
+      },
+      "QZYE3004": {
+        "category": "Models",
+        "title": "Left figure and jars"
+      },
+      "USVD1343": {
+        "category": "Models",
+        "title": "Left chest surround"
+      },
+      "SZWU4118": {
+        "category": "Sarcophagus",
+        "title": "Pharaoh face and door profile"
+      },
+      "SBJO0575": {
+        "category": "Sarcophagus",
+        "title": "Closed chamber"
+      },
+      "EERV1905": {
+        "category": "Electronics",
+        "title": "Front bezel and lead routing"
+      },
+      "TLBF9756": {
+        "category": "CAD",
+        "title": "Target assembly in axial order"
+      },
+      "BADQ3215": {
+        "category": "Controllers",
+        "title": "Battery inside the grip"
+      },
+      "IMG_2279": {
+        "category": "Controllers",
+        "title": "Open controller on the workbench"
+      },
+      "IMG_2280": {
+        "category": "Controllers",
+        "title": "Board and switch connections"
+      },
+      "GFSZ4061": {
+        "category": "Development",
+        "title": "Early assembly before finishing"
+      }
+    }
+  },
+  "navigation": {
+    "maximus_darby_fpga_rtl_verification_embe": "Maximus Darby | FPGA, RTL Verification & Embedded Systems",
+    "physical_models_by": "Physical models by",
+    "nichloas_medland": "Nichloas Medland",
+    "electronics_by_maximus_darby": "Electronics by Maximus Darby",
+    "real_demo": "▶ Real demo",
+    "photos": "Photos",
+    "fullscreen": "Fullscreen",
+    "close": "Close ×",
+    "silicon_foundry": "Silicon Foundry",
+    "reduce_effects": "Reduce effects",
+    "automatic": "Automatic",
+    "performance": "Performance",
+    "balanced": "Balanced",
+    "ultra": "Ultra",
+    "work": "Work",
+    "about": "About",
+    "resume": "Résumé",
+    "email": "Email",
+    "physical_models_by_nichloas_medland": "Physical models by Nichloas Medland",
+    "watch_real_demo": "▶ Watch Real Demo",
+    "view_photographs": "View Photographs",
+    "explore_project": "Explore project ↗",
+    "github": "GitHub ↗",
+    "back_to_top": "Back to top ↑",
+    "burnaby_bc": "Burnaby, BC",
+    "scroll_to_explore": "Scroll to explore ↓",
+    "projects": "← Projects",
+    "inspect": "Inspect +",
+    "next": "Next →",
+    "scroll_through_the_model": "Scroll through the model ↓",
+    "drag_the_separation_slider_to_reassemble": "Drag the separation slider to reassemble. Select a layer to isolate it.",
+    "maximus_darby": "MAXIMUS DARBY",
+    "computer_engineering": "COMPUTER ENGINEERING",
+    "region_0": "Region   0",
+    "view_resumes": "View résumés ↗",
+    "continue": "Continue ↓",
+    "ch1_ch2": "CH1   /   CH2",
+    "signature_scene_preparation": "Signature scene preparation",
+    "projectPrefix": "Project   0",
+    "explore_in_3d": "Explore in 3D ↗",
+    "simon_fraser_university": "Simon Fraser University",
+    "scroll_select_a_model": "Scroll / select a model",
+    "digital_reconstruction_first_original_re": "   ·   Digital reconstruction first, original reference second",
+    "digital_reconstruction": "Digital reconstruction",
+    "zoom_fit": "Zoom / fit"
+  },
+  "controls": {
+    "md32": "MD32",
+    "open_close": "Open / close",
+    "play_game": "Play game",
+    "separation": "Separation",
+    "led": "LED",
+    "all_pixels": "All pixels",
+    "pixel": "Pixel ",
+    "light": "Light",
+    "auto": "Auto",
+    "blue": "Blue",
+    "red": "Red",
+    "white": "White",
+    "green": "Green",
+    "reassemble": "Reassemble",
+    "play_again": "Play again",
+    "start_30_s_round": "Start 30 s round",
+    "main_menu": "Main menu",
+    "orbit": "Orbit",
+    "zoom": "Zoom",
+    "pan": "Pan",
+    "reset_view": "Reset view",
+    "compare_with_photo": "Compare with photo",
+    "real_footage": "▶ Real footage",
+    "collapse": "Collapse −",
+    "choose_an_address": "Choose an address",
+    "mummy_spawn": "Mummy spawn",
+    "mummy_hit": "Mummy hit",
+    "pot_spawn": "Pot spawn",
+    "pot_hit": "Pot hit",
+    "celebration": "Celebration",
+    "music": "Music",
+    "sine": "Sine",
+    "square": "Square",
+    "triangle": "Triangle",
+    "sequence": "Sequence",
+    "dependency": "Dependency",
+    "independent": "Independent",
+    "load_use": "Load-use",
+    "branch": "Branch",
+    "run": "Run",
+    "pause": "Pause",
+    "step": "Step",
+    "reset": "Reset",
+    "clock": "Clock",
+    "slow": "Slow",
+    "normal": "Normal",
+    "fast": "Fast",
+    "x1": "x1",
+    "x2": "x2",
+    "read": "Read",
+    "write": "Write",
+    "run_logs": "Run logs",
+    "workflow": "Workflow",
+    "review": "Review",
+    "ci": "CI",
+    "monitor": "Monitor",
+    "valve_routing": "Valve routing",
+    "motor": "Motor",
+    "pipeline_valve": "Pipeline valve",
+    "fan": "Fan",
+    "clear_gas": "Clear gas",
+    "acknowledge": "Acknowledge",
+    "sound_on": "Sound on",
+    "enable_sound": "Enable sound",
+    "demo_mode": "Demo mode",
+    "single": "Single",
+    "concurrent": "Concurrent",
+    "controller": "Controller",
+    "player_1": "Player 1",
+    "player_2": "Player 2",
+    "pixel_2": "Pixel",
+    "command": "Command",
+    "execution": "Execution",
+    "sequential": "Sequential",
+    "targetentity": "TargetEntity",
+    "target": "Target ",
+    "target_c": "Target.c",
+    "trigger": "Trigger",
+    "explode": "Explode",
+    "sound_design": "Sound design",
+    "tomb": "Tomb",
+    "sci_fi": "Sci-fi",
+    "western": "Western",
+    "retro": "Retro",
+    "coffin": "Coffin",
+    "telemetry": "Telemetry",
+    "trace_supply": "Trace supply",
+    "all_stations": "All stations",
+    "left_mummy": "Left mummy",
+    "west_falcon": "West falcon",
+    "hidden_target": "Hidden target",
+    "jackal": "Jackal",
+    "right_mummy": "Right mummy",
+    "east_falcon": "East falcon",
+    "teal_paths_show_conceptual_branches_the_": "Teal paths show conceptual branches. The cabinet wiring is inferred.",
+    "project_source": "Project source",
+    "target_definitions": "Target definitions",
+    "return": "Return ↗",
+    "frequency": "Frequency",
+    "amplitude": "Amplitude",
+    "alarm_stop": "ALARM  •  STOP",
+    "normal_2": "NORMAL",
+    "a": "A   ",
+    "b": "B   ",
+    "t": "T",
+    "r": "R",
+    "l": "L",
+    "p1": "P1   ",
+    "p2": "P2   ",
+    "game_over": "Game over",
+    "fetch": "Fetch",
+    "decode": "Decode",
+    "stall": "STALL",
+    "rtl": "RTL   ",
+    "ready": "READY",
+    "address_bytes": "Address (bytes)",
+    "bank": "Bank",
+    "row": "Row",
+    "column": "Column",
+    "word_decimal": "Word (decimal)",
+    "next_word": "Next word",
+    "continuous": "Continuous",
+    "initialize": "Initialize",
+    "play": "Play",
+    "constraints": "Constraints",
+    "testbench": "Testbench",
+    "datasheet": "Datasheet",
+    "alarm": "ALARM",
+    "online": "ONLINE",
+    "stopping": "Stopping",
+    "closed": "Closed",
+    "stopped": "Stopped",
+    "active": "Active",
+    "gas": "Gas +",
+    "clear": "Clear",
+    "ack": "ACK",
+    "resume": "RÉSUMÉ",
+    "career_profile": "CAREER PROFILE",
+    "projects": "Projects",
+    "s": "s ",
+    "speed": "Speed",
+    "category": "Category",
+    "all_photos": "All photos",
+    "photo_only": "Photo only",
+    "compare": "Compare"
+  },
+  "displays": {
+    "risc_v_rv32im": "RISC-V    /    RV32IM",
+    "maximus_darby_fpga": "MAXIMUS DARBY     ·     FPGA",
+    "ch_01_output": "CH 01    /    OUTPUT",
+    "ris_c_v_silicon_lab": "RIS C - V   /   SILICON LAB",
+    "ris_c": "RIS C",
+    "risc": "RISC",
+    "md32_rv32im": "MD32    /    RV32IM",
+    "risc_v": "RISC-V",
+    "ch_1_waveform": "CH 1    /    WAVEFORM",
+    "output": "OUTPUT",
+    "esp32_gas_monitor": "ESP32    /    GAS MONITOR",
+    "engraved_bezel": "Engraved bezel",
+    "frosted_diffuser": "Frosted diffuser",
+    "eight_rgb_pixels": "Eight RGB pixels",
+    "ir_receiver": "IR receiver",
+    "receiver_carrier": "Receiver carrier",
+    "mounting_plate": "Mounting plate",
+    "retainer_screws": "Retainer & screws",
+    "rear_cup": "Rear cup",
+    "9v_6lr61": "9V  6LR61",
+    "alkaline": "ALKALINE",
+    "game_over": "GAME OVER",
+    "laser_gallery": "LASER GALLERY",
+    "player": "PLAYER ",
+    "play_again": "PLAY AGAIN",
+    "main_menu": "MAIN MENU",
+    "single": "SINGLE",
+    "concurrent": "CONCURRENT",
+    "complete_installation": "Complete installation",
+    "left_mummy": "Left mummy",
+    "right_mummy": "Right mummy",
+    "west_falcon": "West falcon",
+    "jackal": "Jackal",
+    "east_falcon": "East falcon",
+    "sarcophagus": "Sarcophagus",
+    "inspect_model": "Inspect model",
+    "physical_model_by_nichloas_medland_i_int": "Physical model by Nichloas Medland. I integrated the ",
+    "concealed_infrared_receiver_and_its_whit": "concealed infrared receiver and its white feedback ring.",
+    "infrared_receiver_and_illuminated_target": "infrared receiver and illuminated target.",
+    "assembly_layer": "Assembly layer",
+    "all_layers": "All layers",
+    "complete_target": "Complete target",
+    "the_bronze_face_frames_the_optical_windo": "The bronze face frames the optical window.",
+    "the_ring_spreads_eight_points_of_light": "The ring spreads eight points of light.",
+    "eight_packages_share_a_circular_board": "Eight packages share a circular board.",
+    "the_dark_window_receives_encoded_bursts": "The dark window receives encoded bursts.",
+    "the_carrier_centres_the_sensor": "The carrier centres the sensor.",
+    "the_back_plate_supports_the_assembly": "The back plate supports the assembly.",
+    "the_retaining_ring_holds_the_housing_tog": "The retaining ring holds the housing together.",
+    "the_cup_protects_the_wiring": "The cup protects the wiring.",
+    "32_bit_rv32im_little_endian": "32-bit · RV32IM · little endian",
+    "if_id_ex_mem_wb": "IF → ID → EX → MEM → WB",
+    "50_689_forwarding_8_449_hazard_checks": "50,689 forwarding · 8,449 hazard checks",
+    "mcause_2_illegal_instruction_mtvec": "mcause 2 · illegal instruction → mtvec",
+    "106_660_machinetrap_checks": "106,660 MachineTrap checks",
+    "25_165_824_comparisons_0_errors": "25,165,824 comparisons · 0 errors",
+    "add_x3_x1_x2": "ADD x3, x1, x2 · ",
+    "retirement_comparison_simulated": "Retirement comparison · simulated",
+    "hits": " hits / ",
+    "misses": " misses · ",
+    "hits_2": "% hits",
+    "in_order_retirement_illustrative_timing": "In-order retirement · illustrative timing",
+    "act4_54_54_per_path_at_fecf479": "ACT4 · 54/54 per path at fecf479",
+    "100_seeds_32_through_131": "100 seeds · 32 through 131",
+    "459_rvfi_checks_local_regression": "459 RVFI checks · local regression",
+    "27_27_passed_0_failures": "27 / 27 passed · 0 failures",
+    "83a2db7_17_dec_2026_3_3_jobs_passed": "83a2db7 · 17 Dec 2026 · 3/3 jobs passed",
+    "8_mib_sdram_27_suites_100_seeds": "8 MiB SDRAM · 27 suites · 100 seeds",
+    "adc_a": "ADC A ",
+    "b": "   B ",
+    "alarm_latched": "ALARM LATCHED",
+    "monitoring": "MONITORING",
+    "local_bench_monitor_simulated_sensor_hub": "Local bench monitor  /  simulated\nSensor → hub → ESP32 · connected\n",
+    "motor": "Motor",
+    "pipeline_valve": "Pipeline valve",
+    "fan": "Fan",
+    "closed": "CLOSED",
+    "stopped": "STOPPED",
+    "open": "OPEN",
+    "running": "RUNNING",
+    "ack_received": "ACK received",
+    "awaiting_ack": "Awaiting ACK",
+    "reset_in": " · reset in ",
+    "s": "s",
+    "clear_gas": " · clear gas",
+    "ready": "Ready",
+    "5_v_dc_2_6_a_max_13_w": "5 V DC  /  2.6 A max  /  13 W",
+    "touch_server_game_targets": "Touch → server → game → targets",
+    "p1_blue_green_p2_yellow_white": "P1 blue / green · P2 yellow / white",
+    "aa_00_04": "AA 00 04 ",
+    "ack_11_115200_baud_simulated_frame": " → ACK 11\n115200 baud · simulated frame",
+    "target_ir_worker_pthread_create_detached": "target_ir_worker · PTHREAD_CREATE_DETACHED",
+    "d2_switch_nano_d9_ir_led": "D2 switch → Nano → D9 IR LED",
+    "p1_500_2000_400_1000_800_1000_800_p2_500": "P1  500 2000 400 1000 800 1000 800\nP2  500 2000 800 1000 800 1000 400\nµs · ID 0x03 / 0x06",
+    "gpio12_open": "GPIO12 · open",
+    "gpio12_closed": "GPIO12 · closed",
+    "44_1_khz_snd_pcm_writei": "44.1 kHz · snd_pcm_writei",
+    "hitsound_activatesound": "HitSound / ActivateSound",
+    "p1": "P1 ",
+    "p2": "   P2 ",
+    "player_2": "  ·  Player ",
+    "game_over_2": "  ·  GAME OVER",
+    "5_v_2_6_a_13_w_calculated": "5 V × 2.6 A = 13 W  ·  calculated",
+    "physical_models_by_nichloas_medland_elec": "Physical models by Nichloas Medland\nElectronics by Maximus Darby",
+    "active_workers": "Active workers ",
+    "usb_led_servo": " · USB LED · servo ",
+    "and_target": "AND target",
+    "add_x3_x1_x2_2": "ADD x3,x1,x2",
+    "sub_x4_x3_x5": "SUB x4,x3,x5",
+    "and_x6_x4_x7": "AND x6,x4,x7",
+    "x5_3_x7_7": " x5=3 x7=7",
+    "rtl_model": "RTL model     ",
+    "spike_example": "Spike example ",
+    "emulator": "Emulator      ",
+    "mismatch_paused": "MISMATCH · paused",
+    "illustrative_waveform_cycle": "Illustrative waveform · cycle ",
+    "rvfi_valid_rvfi_trap": "▼\nrvfi_valid ▁▁▁▁▔▔▁▔\nrvfi_trap  ▁▁▁▁▁▁▁▔\n",
+    "rvfi_order": "rvfi_order ",
+    "rvfi_insn_0x002081b3_x1_x2_x3": "rvfi_insn 0x002081b3\nx1 + x2 → x3 = ",
+    "rvfi_mem_rmask_1111_load": "rvfi_mem_rmask 1111 · load",
+    "illegal_instruction": "Illegal instruction",
+    "no_retirement": "No retirement",
+    "verilator_lint_and_tests_43_s": "Verilator lint and tests · 43 s",
+    "gcc_to_rv32im_software_regression_35_s": "GCC to RV32IM software regression · 35 s",
+    "md32_rvfi_against_spike_249_s": "MD32 RVFI against Spike · 249 s",
+    "illustrative_replay_push_pr": "Illustrative replay · push / PR\n",
+    "injected_mismatch_stress_skipped_artifac": "Injected mismatch · stress skipped\nArtifact upload runs on failure",
+    "artifact_md32_ms3_14_days": "Artifact · md32-ms3 / 14 days",
+    "hdl_verilator_rvfi_program_spike_compare": "HDL → Verilator → RVFI ┐\nProgram → Spike ──────┴ compare\nCustom model → separate checks\nZ3 + cvc5 · ADD and register-file smoke proofs",
+    "illegal_opcode_mcause_2_save_mepc_handle": "Illegal opcode → mcause 2\nSave mepc → handler → MRET",
+    "forwarding": "Forwarding ",
+    "inject_failure": "Inject failure",
+    "inject_clear_fault": "Inject / clear fault",
+    "repeat_access": "Repeat access",
+    "virtual_byte": "Virtual byte",
+    "reset_cache": "Reset cache",
+    "cache_empty": "Cache empty",
+    "local_binary_19_dec_2026_build_sha_unkno": "Local binary · 19 Dec 2026. Build SHA unknown. Counts below are checks per suite.",
+    "separate_evidence_act4_at_fecf479_54_pro": "Separate evidence · ACT4 at fecf479, 54 programs passed on each path. Saved stress log, 100 seeds and 1,130,873 matching records.",
+    "regression": "Regression · ",
+    "passed_0_failed": " passed · 0 failed",
+    "inspect_workflow_commands": "Inspect workflow commands",
+    "successful_run_50012362199_3_parallel_jo": "Successful run 50012362199 · 3 parallel jobs. No automated deployment.",
+    "tang_nano_20k_12_sweeps_test_sequencer_i": "Tang Nano 20K · 12 sweeps\nTest sequencer in place of CPU\nACT → READ / WRITE → PRE → REF",
+    "inspect_sdram": "Inspect SDRAM",
+    "hardware_tang_nano_20k_uart_boot_softwar": "Hardware   Tang Nano 20K · UART boot\nSoftware   Reference emulator (reported)\nCI         Verification + artifacts only",
+    "physical_memory_test": "Physical memory test",
+    "pipeline_rtl": "Pipeline RTL",
+    "rvfi_bus_widths": "RVFI bus widths",
+    "1_rvfi_valid_rvfi_trap_64_rvfi_order_32_": "1    rvfi_valid  rvfi_trap\n64   rvfi_order\n32   rvfi_insn  rvfi_rd_wdata\n32   rvfi_pc_rdata  rvfi_pc_wdata\n32   rvfi_mem_addr\n5    rvfi_rs1_addr  rvfi_rs2_addr  rvfi_rd_addr\n4    rvfi_mem_rmask  rvfi_mem_wmask",
+    "design_notes": "Design notes",
+    "lift_reseat_mq_4": "Lift / reseat MQ-4",
+    "lift_reseat_mq_6": "Lift / reseat MQ-6",
+    "inspect_dashboard": "Inspect dashboard",
+    "show_system": "Show system",
+    "simulated_gas": "Simulated gas",
+    "communication_path": "Communication path",
+    "introduce_gas": "Introduce gas",
+    "after_warmup_trip_1200_adc_clear_both_90": "After warmup · trip ≥1200 ADC, clear both ≤900 for 5 s. Synthetic readings.",
+    "preview_frame": "Preview frame",
+    "workers_overlap_detaching_reclaims_resou": "Workers overlap. Detaching reclaims resources on exit. A condition variable lets cleanup wait before releasing receivers.",
+    "activate_all": "Activate all",
+    "targetentity_source": "TargetEntity · source",
+    "toggle_slow_motion": "Toggle slow motion",
+    "p1_p2": "P1 ▔▁▁▁▁▔▁▁▔▔▁▁▔▔\nP2 ▔▁▁▁▁▔▔▁▁▔▔▁▁▔",
+    "toggle_shell": "Toggle shell",
+    "bench_photo": "Bench photo",
+    "hit_coffin": "Hit coffin",
+    "open_close": "Open / close",
+    "mute_unmute": "Mute / unmute",
+    "original_wavs_theme_presets_remap_events": "Original WAVs · theme presets remap events and adjust speed. Five-second preview limit.",
+    "beagley_ai_embedded_linux_ir_neopixels_a": "BeagleY-AI · Embedded Linux\nIR · NeoPixels · ALSA · touch web UI",
+    "targetnumber": "TargetNumber ",
+    "uses_servo": " · uses_servo ",
+    "rec_led_hitsound_activatesound_active_hi": "\nrec → led · HitSound / ActivateSound\nactive · hit · duration_ms · PointValue\n",
+    "model": "Model  /  ",
+    "change_shape": "Change shape",
+    "collapse": "Collapse −",
+    "bench_simulated_adc": "BENCH   /   SIMULATED ADC",
+    "mq_pair_esp_now_hub_bridge_load": "MQ pair|ESP-NOW|Hub|Bridge|Load",
+    "beagley_ai_embedded_linux": "BEAGLEY-AI   /   EMBEDDED LINUX",
+    "touchscreen_mode_select": "TOUCHSCREEN   /   MODE SELECT",
+    "hit_detection": "HIT DETECTION",
+    "usb_manager_115200_baud": "USB MANAGER   /   115200 BAUD",
+    "worker_schedule_simulation": "WORKER SCHEDULE   /   SIMULATION",
+    "controller_signal_path": "CONTROLLER   /   SIGNAL PATH",
+    "ir_timing_comparison": "IR   /   TIMING COMPARISON",
+    "coffin_gpio12": "COFFIN   /   GPIO12",
+    "alsa_browser_stereo_preview": "ALSA   /   BROWSER STEREO PREVIEW",
+    "one_engine_multiple_themes": "ONE ENGINE. MULTIPLE THEMES.",
+    "gallery_live_score": "GALLERY   /   LIVE SCORE",
+    "power_illustrative": "POWER   /   ILLUSTRATIVE",
+    "collaborative_project": "COLLABORATIVE PROJECT",
+    "5_v_distribution_pcb_8_pixels_diffuser": "5 V|Distribution|PCB|8 pixels|Diffuser",
+    "game_target_usb_uno_pixel": "Game|Target|USB|Uno|Pixel ",
+    "web_ui_target_c_ir_usb_servo_mixer": "Web UI|Target.c|IR / USB|Servo|Mixer",
+    "5_v_dc_2_6_a_max_13_w_alsa_ir": "5 V DC|2.6 A max|13 W|ALSA|IR",
+    "md32": "MD32   /   ",
+    "diverged": "≠   DIVERGED",
+    "verilator_lint_and_tests": "Verilator lint and tests",
+    "gcc_to_rv32im_software_regression": "GCC to RV32IM software regression",
+    "md32_rvfi_against_spike": "MD32 RVFI against Spike",
+    "rv32im_32_gpr_alu_uart_sdram": "RV32IM|32 GPR|ALU|UART|SDRAM",
+    "illegal_mepc_mcause_2_mtvec_mret": "Illegal|mepc|mcause 2|mtvec|MRET",
+    "i_d_bus_controller_8_mib": "I / D|Bus|Controller|8 MiB",
+    "27_suites_880_670_checks_0_failed": "27 suites|880,670 checks|0 failed",
+    "tang_nano_20k_sdram": "Tang Nano 20K SDRAM",
+    "power_up": "Power-up",
+    "command_fsm": "Command FSM",
+    "refresh": "Refresh",
+    "bank_row": "Bank / row",
+    "column": "Column",
+    "data_path": "Data path",
+    "powerup_waits_200_s_before_enable": "POWERUP waits 200 µs before ENABLE.",
+    "activate_branches_to_read_cmd_or_write_c": "ACTIVATE branches to READ_CMD or WRITE_CMD.",
+    "refresh_count_blocks_new_requests_at_406": "refresh_count blocks new requests at 406 clocks.",
+    "word_bits_20_19_select_ba_bits_18_8_open": "Word bits 20–19 select BA. Bits 18–8 open the row.",
+    "word_bits_7_0_select_one_of_256_columns": "Word bits 7–0 select one of 256 columns.",
+    "capture_samples_dq_dqm_masks_write_lanes": "CAPTURE samples DQ. DQM masks write lanes.",
+    "10_ns_min_at_cl2": "10 ns min at CL2",
+    "37_037_ns_27_mhz": "37.037 ns · 27 MHz",
+    "t_rcd_1_clk_37_04_ns": "T_RCD · 1 clk / 37.04 ns",
+    "t_rp_1_clk_37_04_ns": "T_RP · 1 clk / 37.04 ns",
+    "t_ras_2_clk_min_74_07_ns": "T_RAS · 2 clk min / 74.07 ns",
+    "2_clk_serialized_accesses": "≥2 clk · serialized accesses",
+    "63_ns_via_trc": "63 ns via tRC",
+    "t_rfc_2_clk_74_07_ns": "T_RFC · 2 clk / 74.07 ns",
+    "4096_64_ms": "4096 / 64 ms",
+    "15_625_ns_421_clk_budget": "15,625 ns → 421 clk budget",
+    "write_to_pre_74_07_ns": "WRITE_TO_PRE · 74.07 ns",
+    "mode_recovery_74_07_ns": "MODE_RECOVERY · 74.07 ns",
+    "1_clk_no_overlapping_act": "≥1 clk · no overlapping ACT",
+    "37_04_ns_serialized": "≥37.04 ns · serialized",
+    "6_5_ns_max_cl2": "6.5 ns max CL2",
+    "input_timing_constraint": "Input timing constraint",
+    "mode_0x020": "Mode 0x020",
+    "cas_latency_2_clk_74_07_ns": "CAS_LATENCY · 2 clk / 74.07 ns",
+    "steps_left": " steps left",
+    "8_mib_27_mhz_32_bit_dq": "8 MiB   /   27 MHz   /   32-bit DQ",
+    "em638325_cl2_bl1": "EM638325   /   CL2   /   BL1",
+    "25_165_824_reads_0_errors": "25,165,824 reads   /   0 errors",
+    "invalid_rd_at_act_violates_trcd": "Invalid · RD at ACT violates tRCD",
+    "illustration_charge_decaying": "Illustration · charge decaying",
+    "refresh_counter": "Refresh counter  ",
+    "clk_b": " clk   ·   B",
+    "gw2ar_lv18qn88c8_i7_4_2048_256_32_bits_1": "GW2AR-LV18QN88C8/I7\n4 × 2048 × 256 × 32 bits\n11 address + 2 bank pins · 4 DQM\n108 MB/s ideal · sustained rate unknown\nEM638325 −7 reference · CL2 ceiling 100 MHz",
+    "this_tour_follows_the_board_tested_md32_": "This tour follows the board-tested MD32 controller. The earlier educational design builds on nand2mario’s work.",
+    "controller_rtl": "Controller RTL",
+    "inspect_cell": "Inspect cell",
+    "show_banks": "Show banks",
+    "random_address": "Random address",
+    "change_bank": "Change bank",
+    "reset_memory": "Reset memory",
+    "step_clock": "Step clock",
+    "slow_motion": "Slow motion",
+    "normal_speed": "Normal speed",
+    "powerup_enable_init_pre_init_ref1_init_r": "POWERUP → ENABLE → INIT_PRE\nINIT_REF1 → INIT_REF2 → MODE_SET\n0x020 · one word · CAS 2 → IDLE",
+    "timing_violation": "Timing violation",
+    "timing_constraints_7_reference": "Timing constraints · −7 reference",
+    "minimum_delays_round_up_refresh_rounds_d": "Minimum delays round up · refresh rounds down.\nCLK high / low ≥2.5 ns · setup 1.5 ns\nHold 1 ns · output hold 2.5 ns\nRead → PRE 3 clk · write → PRE 2 clk",
+    "timing_macros": "Timing macros",
+    "miss_refresh": "Miss refresh",
+    "automatic_refresh": "Automatic refresh",
+    "64_ms_4_096_commands_64_khz_average_requ": "64 ms / 4,096 commands · 64 kHz average required\n421 clocks − 15 guard and access = 406\nTime compressed between requests.",
+    "replay_patterns": "Replay patterns",
+    "browser_sample_4_096_comparisons": "Browser sample · 4,096 comparisons · ",
+    "standalone_sdram_v_27_mhz_default_200_s_": "Standalone SDRAM.v · 27 MHz default\n200 µs startup · 405 clk / 15 µs refresh\nT_RCD 1 · T_RP 1 · T_CAS 2 · T_RC 4\nT_WR 2 · T_MRD 2 · T_BL 8 · auto-precharge\nAddress slices 10:0 row · 12:11 bank · 22:13 column field. MD32 uses explicit PRE.",
+    "original_rtl": "Original RTL",
+    "md32_integration": "MD32 integration",
+    "board_report": "Board report",
+    "fpga_host": "FPGA  /  HOST",
+    "a_10_0_ba_1_0_clk_cke_cs_ras_cas_we": "A[10:0]   BA[1:0]   CLK   CKE   CS#   RAS#   CAS#   WE#",
+    "dq_31_0_dqm_3_0_em638325": "DQ[31:0]   ↔   DQM[3:0]                    EM638325",
+    "control_logic": "CONTROL   /   LOGIC",
+    "select_a_circuit_to_inspect_it": "Select a circuit to inspect it",
+    "dram_cell_one_transistor_one_capacitor": "DRAM CELL    /   ONE TRANSISTOR + ONE CAPACITOR",
+    "word_line_gate_storage": "WORD LINE  →  GATE   ─┤ ├─  STORAGE   ─┤├",
+    "bit_line_sense_amplifier_row_buffer": "BIT LINE   ↔  SENSE AMPLIFIER   →   ROW BUFFER",
+    "board_test_27_mhz": "BOARD TEST   /   27 MHz",
+    "00_ff_aa_55_walking_bits_address_inverse": "00  FF  AA  55   •   walking bits   •   address + inverse",
+    "2_s_retention_interval_four_masked_byte_": "2 s retention interval   /   four masked byte lanes",
+    "fpga_rtl": "FPGA   /   RTL",
+    "tang_nano_20k": "TANG NANO 20K",
+    "em638325_32": "EM638325   ×32",
+    "word_line_gate": "WORD LINE  /  GATE",
+    "bit_line_capacitor": "BIT LINE     CAPACITOR",
+    "local_bench_monitor_esp_now": "LOCAL BENCH MONITOR    /    ESP-NOW",
+    "gas_sensor_dashboard": "Gas sensor dashboard",
+    "sensors_adc": "Sensors    /    ADC",
+    "device_connections": "Device connections",
+    "stop_esp32": "STOP → ESP32",
+    "esp32_ack": "ESP32 → ACK",
+    "hub_esp32": "Hub  •  ESP32  ✓",
+    "valve_routing": "Valve routing"
+  }
+}
